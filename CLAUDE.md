@@ -222,7 +222,7 @@ Cada fase termina funcionando, probada en `localhost`, con commit y deploy en Ve
 
 | Fase | Qué incluye | Estado |
 |---|---|---|
-| **1A. Maqueta: página pública** | Perfil del negocio + catálogo + flujo de reserva con datos falsos (`/demo`). | Siguiente (datos de ejemplo y utilidades ya creados) |
+| **1A. Maqueta: página pública** | Perfil del negocio + catálogo + flujo de reserva con datos falsos (`/demo`). | Lista para revisión: `/demo` y `/demo/reservar/[servicio]` (falta retroalimentación de Chaggy Clean) |
 | **1B. Maqueta: panel del detallador** | Agenda del día/semana, estados de citas, servicios y horarios, y generador del mensaje de bienvenida de WhatsApp con botón "Copiar" (datos falsos). | Pendiente |
 | **2. Base de datos** | Tablas de la sección 5, relaciones, RLS por negocio, datos de prueba. | Pendiente |
 | **3. Login del detallador** | Registro/inicio de sesión con Supabase Auth, `/panel` protegido. | Pendiente |
