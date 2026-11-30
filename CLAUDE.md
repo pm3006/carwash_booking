@@ -116,11 +116,13 @@ La app **administra el WhatsApp del detallador**: cualquier cita que entre por W
 - **Pagos de suscripción en colones:** SINPE Móvil (manual al inicio) y luego una pasarela local que acepte colones.
 
 ### Modelo de datos inicial (borrador)
-- `negocios` — detallador: nombre, slug del link, teléfono de WhatsApp, logo, saludo personalizado, plan, fecha de inicio.
-- `servicios` — nombre, descripción, precio (₡), duración, fotos, tipo de vehículo (carro/moto).
-- `horarios` — disponibilidad semanal y bloqueos por negocio.
+- `negocios` — detallador: nombre, slug del link, descripción, teléfono de WhatsApp, logo, foto de portada, saludo personalizado, dirección, ubicación (lat/lng para Waze y Google Maps), redes sociales (Instagram, Facebook), plan, fecha de inicio.
+- `categorias` — agrupan servicios en la página pública (ej. Lavado, Detallado, Pulido, Cerámico, Extras), con orden.
+- `servicios` — categoría, nombre, descripción, precio (₡), duración, fotos, tipo de vehículo (carro/moto), activo.
+- `profesionales` — trabajadores del negocio (nombre, foto, especialidad). Opcional: con uno solo se oculta el paso "Profesional".
+- `horarios` — disponibilidad semanal y bloqueos por negocio (y luego por profesional).
 - `clientes` — nombre, teléfono, correo, vehículo(s).
-- `citas` — negocio, cliente, servicio, fecha/hora, estado (pendiente, confirmada, completada, cancelada), canal (link / WhatsApp).
+- `citas` — negocio, cliente, servicio, profesional (opcional), fecha/hora, vehículo (tipo, marca/modelo, placa), notas, estado (pendiente, confirmada, completada, cancelada), canal (link / WhatsApp).
 - `mensajes_whatsapp` — registro de mensajes enviados y su categoría, para controlar costos.
 - `suscripciones` — plan, estado, conteo de citas del mes, fecha de pago.
 
@@ -171,6 +173,65 @@ La app **administra el WhatsApp del detallador**: cualquier cita que entre por W
 - ¿Cómo se cobra la suscripción al inicio (SINPE manual vs. pasarela)?
 - ¿Un número de WhatsApp por detallador (el suyo propio) o uno central?
 - Nombre de la app.
+
+---
+
+## 9. Referencia de diseño (página pública)
+
+Inspiración: páginas de reserva tipo AgendaPro (ej. una barbería en Cartago). Tomamos la **estructura**, no su marca ni su diseño exacto.
+
+**Perfil del negocio (`/[slug]`):**
+- Portada + logo + nombre + descripción ("Leer más") + íconos de Instagram/Facebook.
+- Tarjeta lateral: mapa, dirección, botones **Waze** y **Google Maps** (en CR se usa mucho Waze), teléfono, botón de **WhatsApp**, "Ver horario" y profesionales.
+- Catálogo: buscador "¿Qué servicio buscás?", filtro **Carro / Moto**, categorías (lista lateral en compu, chips en celular) y acordeones con los servicios (precio ₡, duración, botón "Agendar").
+
+**Flujo de reserva (`/[slug]/reservar/[servicio]`):**
+1. **Fecha y hora:** tira de días (días cerrados deshabilitados), horas agrupadas por Mañana / Tarde, aviso "Las horas disponibles podrían agotarse".
+2. **Profesional:** "Cualquiera disponible" o uno específico (se omite si el negocio tiene uno solo).
+3. **Tus datos:** nombre, teléfono (+506), correo (opcional), vehículo (marca/modelo y placa), notas.
+4. **Confirmación:** resumen de la cita y botón para escribir por WhatsApp.
+- Resumen lateral fijo: servicio, precio ₡, fecha, hora, duración.
+- Todo **mobile-first**: la mayoría de clientes llega desde el celular vía WhatsApp.
+
+**Mensaje automático de WhatsApp (referencia):**
+El negocio de referencia responde en WhatsApp con un solo mensaje que trae: el link de reservas, el horario por día y la lista de precios, con emojis para que se lea fácil. Ejemplo adaptado:
+```
+¡Hola! Bienvenido a [Nombre del negocio] 🚗🏍️
+Ahora podés reservar tu cita en este enlace:
+[link]
+
+⏰ Nuestro horario:
+• Lunes a viernes: 8 a. m. a 5 p. m.
+• Sábados: 8 a. m. a 2 p. m.
+
+💰 Precios:
+• Lavado completo: ₡9.000
+• Detallado completo: ₡40.000
+• Cerámico 1 año: ₡150.000
+```
+- **Idea clave (ahorro):** ese mensaje se puede configurar **gratis** como "Mensaje de bienvenida" en la app **WhatsApp Business** del detallador, sin usar la API de Meta. La app solo tiene que **generarlo** (desde el panel, con horario y precios actuales) y ofrecer un botón **"Copiar mensaje"**.
+- La API de Meta (pagada) queda para lo que sí necesita automatización: confirmaciones, recordatorios y registrar las citas que entran por WhatsApp.
+
+---
+
+## 10. Fases de construcción
+
+> **Plan vivo:** las fases, el diseño y el modelo de datos se van ajustando conforme avanzamos y según la retroalimentación de los primeros clientes. Actualizar esta sección al terminar o cambiar cada fase.
+
+Cada fase termina funcionando, probada en `localhost`, con commit y deploy en Vercel.
+
+| Fase | Qué incluye | Estado |
+|---|---|---|
+| **1A. Maqueta: página pública** | Perfil del negocio + catálogo + flujo de reserva con datos falsos (`/demo`). | Siguiente (datos de ejemplo y utilidades ya creados) |
+| **1B. Maqueta: panel del detallador** | Agenda del día/semana, estados de citas, servicios y horarios, y generador del mensaje de bienvenida de WhatsApp con botón "Copiar" (datos falsos). | Pendiente |
+| **2. Base de datos** | Tablas de la sección 5, relaciones, RLS por negocio, datos de prueba. | Pendiente |
+| **3. Login del detallador** | Registro/inicio de sesión con Supabase Auth, `/panel` protegido. | Pendiente |
+| **4. Configuración del negocio** | Perfil, logo/portada (Supabase Storage), categorías, servicios, profesionales, horarios. | Pendiente |
+| **5. Reservas reales** | Página pública conectada a Supabase, cálculo de horas libres, evitar doble reserva. | Pendiente |
+| **6. Agenda del panel** | Ver, confirmar, completar y cancelar citas. | Pendiente |
+| **7. Correo de confirmación** | Resend (plan gratis). | Pendiente |
+| **8. Límites del plan** | Conteo de citas por mes, mes 1 ilimitado, límite de 12 en Plan Gratis. | Pendiente |
+| **9. WhatsApp** | API de Meta: confirmación + recordatorio (plantillas de utilidad) y registro de citas que entran por WhatsApp. El saludo con link ya queda cubierto gratis desde la Fase 1B/4. | Pendiente |
 
 ---
 
