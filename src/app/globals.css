@@ -14,8 +14,36 @@
   --font-mono: var(--font-geist-mono);
 }
 
+html {
+  /* Keep anchor jumps and keyboard focus clear of the sticky header (h-14). */
+  scroll-padding-top: 4.5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+  /* No 300 ms double-tap-zoom delay on taps; pinch zoom still works. */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* One visible keyboard focus style for every interactive element (mouse clicks don't show it). */
+:where(a, button, summary, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-cyan-700);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

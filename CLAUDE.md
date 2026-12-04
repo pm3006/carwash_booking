@@ -224,7 +224,7 @@ Cada fase termina funcionando, probada en `localhost`, con commit y deploy en Ve
 |---|---|---|
 | **1A. Maqueta: página pública** | Perfil del negocio + catálogo + flujo de reserva con datos falsos (`/demo`). | Lista para revisión: `/demo` y `/demo/reservar/[servicio]` (falta retroalimentación de Chaggy Clean) |
 | **1B. Maqueta: panel del detallador** | Agenda del día/semana, estados de citas, servicios y horarios, y generador del mensaje de bienvenida de WhatsApp con botón "Copiar" (datos falsos). | Pendiente |
-| **2. Base de datos** | Tablas de la sección 5, relaciones, RLS por negocio, datos de prueba. | Pendiente |
+| **2. Base de datos** | Tablas de la sección 5, relaciones, RLS por negocio, datos de prueba. | SQL listo y probado: `supabase/migrations/` + `supabase/seed.sql` (tablas en inglés). Reservas públicas solo vía `create_booking()` / `get_busy_ranges()`. Falta aplicarlo en Supabase |
 | **3. Login del detallador** | Registro/inicio de sesión con Supabase Auth, `/panel` protegido. | Pendiente |
 | **4. Configuración del negocio** | Perfil, logo/portada (Supabase Storage), categorías, servicios, profesionales, horarios. | Pendiente |
 | **5. Reservas reales** | Página pública conectada a Supabase, cálculo de horas libres, evitar doble reserva. | Pendiente |

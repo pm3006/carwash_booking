@@ -45,6 +45,7 @@ type Form = {
   notes: string;
 };
 type FormErrors = Partial<Record<keyof Form, string>>;
+const FIELD_ORDER: (keyof Form)[] = ["name", "phone", "email", "vehicleType", "vehicle", "plate", "notes"];
 
 // "Now" only exists in the browser; the server renders a placeholder (null) and the
 // client fills it in after hydration. Snapshot is a string so it stays stable between renders.
@@ -114,14 +115,17 @@ export function BookingFlow({ business, service }: { business: Business; service
     return e;
   }
 
-  function submit(ev: React.FormEvent) {
+  function submit(ev: React.FormEvent<HTMLFormElement>) {
     ev.preventDefault();
     const e = validate();
     setErrors(e);
-    if (Object.keys(e).length === 0) {
-      setDone(true);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    const firstError = FIELD_ORDER.find((k) => e[k]);
+    if (firstError) {
+      ev.currentTarget.querySelector<HTMLElement>(`#${firstError}`)?.focus();
+      return;
     }
+    setDone(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   const summary = (
@@ -147,10 +151,14 @@ export function BookingFlow({ business, service }: { business: Business; service
   }
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-4 px-4 py-4 md:grid-cols-[1fr_320px] md:gap-6 md:py-6">
-      <div className="md:order-2">{summary}</div>
+    <main
+      id="contenido"
+      className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-4 px-4 py-4 md:grid-cols-[minmax(0,1fr)_320px] md:gap-6 md:py-6"
+    >
+      <div className="min-w-0 md:order-2">{summary}</div>
 
-      <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 md:order-1">
+      {/* overflow-clip (not hidden) so the action bar below can stick to the bottom on phones. */}
+      <div className="min-w-0 overflow-clip rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 md:order-1">
         <div className="border-b border-slate-200 px-4 pt-4 sm:px-5">
           <h1 className="text-base font-semibold text-slate-900">Agendá tu cita</h1>
           <ol className="mt-3 flex">
@@ -159,7 +167,8 @@ export function BookingFlow({ business, service }: { business: Business; service
               return (
                 <li
                   key={s}
-                  className={`flex flex-1 items-center justify-center gap-2 border-b-2 pb-2.5 text-xs sm:text-sm ${
+                  aria-current={state === "current" ? "step" : undefined}
+                  className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 border-b-2 sm:gap-2 pb-2.5 text-xs sm:text-sm ${
                     state === "current" ? "border-cyan-700 font-semibold text-slate-900" : "border-transparent text-slate-500"
                   }`}
                 >
@@ -233,39 +242,39 @@ export function BookingFlow({ business, service }: { business: Business; service
           {step === "datos" && (
             <form id="datos-form" onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
               <Field id="name" label="Nombre completo" error={errors.name} className="sm:col-span-2">
-                <input id="name" autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls(errors.name)} />
+                <input id="name" name="name" autoComplete="name" placeholder="Ej. María Rodríguez…" {...a11y("name", errors)} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls(errors.name)} />
               </Field>
               <Field id="phone" label="Teléfono (WhatsApp)" error={errors.phone}>
                 <div className="flex">
                   <span className="flex items-center rounded-l-lg border border-r-0 border-slate-300 bg-slate-50 px-3 text-sm text-slate-600">+506</span>
-                  <input id="phone" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="8888 8888" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={`${inputCls(errors.phone)} rounded-l-none`} />
+                  <input id="phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="8888 8888…" {...a11y("phone", errors)} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={`${inputCls(errors.phone)} min-w-0 rounded-l-none`} />
                 </div>
               </Field>
               <Field id="email" label="Correo (opcional)" hint="Para enviarte la confirmación" error={errors.email}>
-                <input id="email" type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={inputCls(errors.email)} />
+                <input id="email" name="email" type="email" inputMode="email" autoComplete="email" spellCheck={false} autoCapitalize="none" placeholder="Ej. maria@correo.com…" {...a11y("email", errors, true)} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={inputCls(errors.email)} />
               </Field>
               {service.vehicleTypes.length > 1 && (
                 <Field id="vehicleType" label="Tipo de vehículo">
-                  <select id="vehicleType" value={form.vehicleType} onChange={(e) => setForm({ ...form, vehicleType: e.target.value as VehicleType })} className={inputCls()}>
+                  <select id="vehicleType" name="vehicleType" value={form.vehicleType} onChange={(e) => setForm({ ...form, vehicleType: e.target.value as VehicleType })} className={inputCls()}>
                     <option value="carro">Carro</option>
                     <option value="moto">Moto</option>
                   </select>
                 </Field>
               )}
               <Field id="vehicle" label={form.vehicleType === "moto" ? "Marca y modelo de la moto" : "Marca y modelo del carro"} error={errors.vehicle}>
-                <input id="vehicle" placeholder={form.vehicleType === "moto" ? "Ej. Yamaha MT-03" : "Ej. Toyota RAV4 2019"} value={form.vehicle} onChange={(e) => setForm({ ...form, vehicle: e.target.value })} className={inputCls(errors.vehicle)} />
+                <input id="vehicle" name="vehicle" autoComplete="off" placeholder={form.vehicleType === "moto" ? "Ej. Yamaha MT-03…" : "Ej. Toyota RAV4 2019…"} {...a11y("vehicle", errors)} value={form.vehicle} onChange={(e) => setForm({ ...form, vehicle: e.target.value })} className={inputCls(errors.vehicle)} />
               </Field>
               <Field id="plate" label="Placa (opcional)">
-                <input id="plate" placeholder="Ej. BTR-123" value={form.plate} onChange={(e) => setForm({ ...form, plate: e.target.value.toUpperCase() })} className={inputCls()} />
+                <input id="plate" name="plate" autoComplete="off" spellCheck={false} autoCapitalize="characters" placeholder="Ej. BTR-123…" value={form.plate} onChange={(e) => setForm({ ...form, plate: e.target.value.toUpperCase() })} className={inputCls()} />
               </Field>
               <Field id="notes" label="Comentarios (opcional)" className="sm:col-span-2">
-                <textarea id="notes" rows={3} placeholder="Ej. Tiene manchas en el asiento del chofer" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className={inputCls()} />
+                <textarea id="notes" name="notes" autoComplete="off" rows={3} placeholder="Ej. Tiene manchas en el asiento del chofer…" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className={inputCls()} />
               </Field>
             </form>
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 sm:px-5">
+        <div className="sticky bottom-0 z-10 flex items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:px-5 md:static md:pb-3">
           {stepIndex === 0 ? (
             <Link href={`/${business.slug}`} className="text-sm font-medium text-slate-600 hover:text-slate-900">
               ← Ver otros servicios
@@ -292,17 +301,24 @@ export function BookingFlow({ business, service }: { business: Business; service
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 
 const primaryBtn =
   "rounded-full bg-cyan-700 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-cyan-800 disabled:cursor-not-allowed disabled:bg-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-700";
 
+// text-base on phones: iOS Safari zooms the page when a focused input is under 16px.
 function inputCls(error?: string) {
-  return `w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:ring-2 ${
-    error ? "border-red-500 focus:ring-red-500/20" : "border-slate-300 focus:border-cyan-600 focus:ring-cyan-600/20"
+  return `w-full rounded-lg border bg-white px-3 py-2.5 text-base text-slate-900 outline-none placeholder:text-slate-400 focus-visible:ring-2 sm:text-sm ${
+    error ? "border-red-500 focus-visible:ring-red-500/20" : "border-slate-300 focus-visible:border-cyan-600 focus-visible:ring-cyan-600/20"
   }`;
+}
+
+/** Wires a field to its error/hint text for screen readers. */
+function a11y(id: keyof Form, errors: FormErrors, hasHint = false) {
+  const describedBy = errors[id] || hasHint ? `${id}-msg` : undefined;
+  return { "aria-invalid": errors[id] ? true : undefined, "aria-describedby": describedBy };
 }
 
 function Field({
@@ -326,11 +342,13 @@ function Field({
         {label}
       </label>
       {children}
-      {error ? (
-        <p className="text-xs text-red-600">{error}</p>
-      ) : hint ? (
-        <p className="text-xs text-slate-500">{hint}</p>
-      ) : null}
+      <div aria-live="polite">
+        {error ? (
+          <p id={`${id}-msg`} className="text-xs text-red-600">{error}</p>
+        ) : hint ? (
+          <p id={`${id}-msg`} className="text-xs text-slate-500">{hint}</p>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -360,7 +378,11 @@ function DateTimeStep({
   const scroll = (dir: number) => stripRef.current?.scrollBy({ left: dir * 280, behavior: "smooth" });
 
   if (loading) {
-    return <div className="h-48 animate-pulse rounded-xl bg-slate-100" aria-label="Cargando fechas" />;
+    return (
+      <div role="status" className="h-48 animate-pulse rounded-xl bg-slate-100">
+        <span className="sr-only">Cargando fechas…</span>
+      </div>
+    );
   }
 
   const selected = dateISO ? fromISODate(dateISO) : null;
@@ -383,7 +405,7 @@ function DateTimeStep({
         </div>
       </div>
 
-      <div ref={stripRef} className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-2 sm:-mx-5 sm:px-5">
+      <div ref={stripRef} className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto overscroll-x-contain px-4 pb-2 sm:-mx-5 sm:scroll-px-5 sm:px-5">
         {days.map((d) => {
           const active = d.iso === dateISO;
           const disabled = !d.open || !d.hasFree;
@@ -463,7 +485,7 @@ function SlotGroup({
               disabled={s.taken}
               onClick={() => onPick(s.time)}
               aria-pressed={active}
-              className={`rounded-lg border px-3.5 py-2 text-sm tabular-nums transition ${
+              className={`rounded-lg border px-3.5 py-2.5 text-sm whitespace-nowrap tabular-nums transition ${
                 active
                   ? "border-cyan-700 bg-cyan-700 text-white"
                   : s.taken
@@ -495,7 +517,7 @@ function Summary({
     <aside className="rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 md:sticky md:top-20">
       <p className="border-b border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900">Tu cita</p>
       <div className="space-y-2 p-4 text-sm text-slate-700">
-        <p className="font-semibold text-slate-900">{service.name}</p>
+        <p className="break-words font-semibold text-slate-900">{service.name}</p>
         <Row icon={<MoneyIcon width={16} height={16} />}>{formatColones(service.price)}</Row>
         <Row icon={<ClockIcon width={16} height={16} />}>{formatDuration(service.durationMin)}</Row>
         <Row icon={<CalendarIcon width={16} height={16} />}>
@@ -519,7 +541,7 @@ function Row({ icon, children }: { icon: React.ReactNode; children: React.ReactN
   return (
     <div className="flex items-center gap-2">
       <span className="shrink-0 text-slate-400">{icon}</span>
-      <span className="tabular-nums">{children}</span>
+      <span className="min-w-0 break-words tabular-nums">{children}</span>
     </div>
   );
 }
@@ -545,13 +567,13 @@ function Confirmation({
     `Nombre: ${form.name}\nVehículo: ${form.vehicle}${form.plate ? ` (${form.plate})` : ""}`;
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-8">
-      <div className="space-y-5 rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200">
+    <main id="contenido" className="mx-auto w-full max-w-lg px-4 py-8">
+      <div role="status" className="space-y-5 rounded-2xl bg-white p-5 text-center sm:p-6 shadow-sm ring-1 ring-slate-200">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
           <CheckIcon width={28} height={28} strokeWidth={2.5} />
         </div>
         <div className="space-y-1">
-          <h1 className="text-xl font-bold text-slate-900">¡Listo, {form.name.split(" ")[0]}! Tu cita quedó agendada</h1>
+          <h1 className="text-xl font-bold text-balance text-slate-900">¡Listo, {form.name.split(" ")[0]}! Tu cita quedó agendada</h1>
           <p className="text-sm text-slate-600">
             Te vamos a confirmar por WhatsApp{form.email ? " y por correo" : ""}. Un día antes te mandamos un recordatorio.
           </p>
@@ -568,8 +590,8 @@ function Confirmation({
             ["Dirección", `${business.address}, ${business.city}`],
           ].map(([k, v]) => (
             <div key={k} className="flex justify-between gap-4 px-4 py-2.5">
-              <dt className="text-slate-500">{k}</dt>
-              <dd className="text-right font-medium tabular-nums text-slate-900">{v}</dd>
+              <dt className="shrink-0 text-slate-500">{k}</dt>
+              <dd className="min-w-0 break-words text-right font-medium tabular-nums text-slate-900">{v}</dd>
             </div>
           ))}
         </dl>
@@ -587,6 +609,6 @@ function Confirmation({
         </Link>
       </div>
       <p className="mt-4 text-center text-xs text-slate-500">Modo demostración: esta cita no se guardó.</p>
-    </div>
+    </main>
   );
 }

@@ -40,7 +40,7 @@ export default async function BusinessPage(props: PageProps<"/[slug]">) {
       <DemoBanner />
       <BusinessHeader business={business} />
 
-      <main className="mx-auto grid max-w-6xl gap-6 px-4 pt-4 md:grid-cols-[1fr_340px] md:pt-6">
+      <main id="contenido" className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-4 pt-4 md:grid-cols-[minmax(0,1fr)_340px] md:pt-6">
         <Profile business={business} />
         <InfoCard business={business} />
       </main>
@@ -77,7 +77,7 @@ function Cover() {
 
 function Profile({ business }: { business: Business }) {
   return (
-    <section className="space-y-4">
+    <section className="min-w-0 space-y-4">
       <Cover />
       <div className="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:flex-row sm:p-5">
         <div className="-mt-14 sm:-mt-16">
@@ -87,11 +87,11 @@ function Profile({ business }: { business: Business }) {
         </div>
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex items-start justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900">{business.name}</h1>
-              <p className="text-sm text-slate-500">{business.tagline}</p>
+            <div className="min-w-0">
+              <h1 className="text-2xl font-bold text-balance break-words text-slate-900">{business.name}</h1>
+              <p className="text-sm text-pretty text-slate-500">{business.tagline}</p>
             </div>
-            <div className="flex gap-1">
+            <div className="flex shrink-0 gap-1">
               {business.instagram && (
                 <a href={business.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="rounded-full p-2 text-slate-600 hover:bg-slate-100">
                   <InstagramIcon />
@@ -124,7 +124,7 @@ function InfoCard({ business }: { business: Business }) {
   const waText = `¡Hola ${business.name}! Quisiera hacer una consulta.`;
 
   return (
-    <aside className="h-fit overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
+    <aside className="h-fit min-w-0 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
       <iframe
         title={`Mapa de ${business.name}`}
         src={mapSrc}
@@ -135,7 +135,7 @@ function InfoCard({ business }: { business: Business }) {
       <div className="space-y-4 p-4 text-sm text-slate-700">
         <div className="flex gap-3">
           <PinIcon className="mt-0.5 shrink-0 text-slate-500" />
-          <div>
+          <div className="min-w-0 break-words">
             <p>{business.address}</p>
             <p className="text-slate-500">{business.city}</p>
           </div>
@@ -194,7 +194,7 @@ function InfoCard({ business }: { business: Business }) {
                   <div className="flex h-12 w-12 items-center justify-center rounded-full bg-cyan-100 text-sm font-semibold text-cyan-900">
                     {initials(p.name)}
                   </div>
-                  <span className="mt-1 text-xs font-medium leading-tight text-slate-800">{p.name}</span>
+                  <span className="mt-1 w-full break-words text-xs font-medium leading-tight text-slate-800">{p.name}</span>
                   <span className="text-[11px] leading-tight text-slate-500">{p.role}</span>
                 </li>
               ))}
